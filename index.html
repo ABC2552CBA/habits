@@ -91,6 +91,14 @@ nav .in{display:grid;grid-template-columns:repeat(3,1fr)}
 nav button{padding:8px 0;font-size:14px;color:var(--soft);display:grid;justify-items:center;gap:2px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current=page]{color:light-dark(#2a3de0,#aab3ff);font-weight:700}
+html.mo{color-scheme:light}
+#month{--off:#e3e4f0}#month .build{--c:#e39c00;--t:#8a5c00}#month .quit{--c:#0c9c7c;--t:#07705a}#month .rest{--r:#97a3ff}
+#month #bars{border-color:var(--line)}#month #bars i{background:var(--blue)}#month #nums,#month .top span{color:var(--soft)}
+#month #board h3{color:var(--t)}
+#month .r .cols .later{background:#f3f3fa}#month .r .cols .miss{background:#d3223b}#month .r .cols .rest{background:#97a3ff}
+#month .r .cols .now:not(.on,.rest){box-shadow:inset 0 0 0 2px var(--blue)}
+#month #cal .miss{background:#e24a5f}
+#yearBox{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -100,8 +108,6 @@ nav [aria-current=page]{color:light-dark(#2a3de0,#aab3ff);font-weight:700}
 <div id="todayHead"><div id="bar"></div><div class="week" id="week"></div></div>
 <div id="monthHead">
 <div class="mon"><button class="arrow" id="mPrev" aria-label="Previous month">‹</button><h1 id="mName"></h1><button class="arrow" id="mNext" aria-label="Next month">›</button></div>
-<div id="over"><div class="top"><b id="mPct"></b><span id="mText"></span></div>
-<div class="cols" id="bars" aria-hidden="true"></div><div class="cols" id="nums" aria-hidden="true"></div><div id="board"></div></div>
 </div>
 </div></header>
 <div id="note" role="status" hidden><p class="in"></p></div>
@@ -109,6 +115,8 @@ nav [aria-current=page]{color:light-dark(#2a3de0,#aab3ff);font-weight:700}
 <div id="hint" hidden><strong>Install this first.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there. Ticks you make here will not move to the installed app.</div>
 <section id="today"><div id="list"></div></section>
 <section id="month">
+<div id="over"><div class="top"><b id="mPct"></b><span id="mText"></span></div>
+<div class="cols" id="bars" aria-hidden="true"></div><div class="cols" id="nums" aria-hidden="true"></div><div id="board"></div></div>
 <div id="yearBox"><h2 id="yName"></h2><p class="tip" id="yText" style="margin:4px 0 0"></p><div id="year"></div><div id="picks" role="group" aria-label="Choose what to see"></div></div>
 <div id="one"><button class="word" id="oBack" style="padding-left:0">‹ All habits</button><h2 id="oName"></h2><div id="goal"><span id="gText"></span><button id="gLess" aria-label="Fewer rest days">−</button><button id="gMore" aria-label="More rest days">+</button></div><p class="tip" id="gTip"></p><div id="cal"></div>
 <div class="stats"><div><b id="sMon"></b><span id="sLab"></span></div><div><b id="sNow"></b><span id="lNow"></span></div><div><b id="sBest"></b><span id="lBest"></span></div></div></div>
@@ -272,6 +280,7 @@ function drawHabits(){
 }
 function draw(){
   for(const t of['today','month','habits'])$(t).hidden=t!==tab;
+  document.documentElement.classList.toggle('mo',tab==='month');
   $('plain').hidden=tab==='month';$('todayHead').hidden=tab!=='today';$('monthHead').hidden=tab!=='month';
   for(const b of document.querySelectorAll('nav button'))b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   ({today:drawToday,month:drawMonth,habits:drawHabits})[tab]();
