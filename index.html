@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Habit Tracker</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Habit Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a3de0">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1130);--ink:light-dark(#14163a,#f3f3ff);--soft:light-dark(#5a5d80,#b0b3d9);--line:light-dark(#d9daea,#30346a);--blue:light-dark(#2a3de0,#2334c4);--sun:#ffd23f;--night:#14163a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:#0000}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;padding:0;min-height:44px;min-width:44px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}main :focus-visible,nav :focus-visible{outline-color:var(--blue)}
+.in{max-width:600px;margin:0 auto;padding:0 16px}
+h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:700}h2{font-size:22px;line-height:1.2}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 0 18px}
+#count{margin-top:4px;font-size:18px}
+#bar{display:flex;gap:5px;margin:14px 0 16px;height:14px}
+#bar i{flex:1;border-radius:7px;background:#ffffff3d;transition:background .2s}#bar i.on{background:var(--sun)}
+.week{display:grid;grid-template-columns:32px repeat(7,1fr) 32px;align-items:center}
+.week>button{min-width:0}.arrow{font-size:26px;line-height:1}
+.d{display:grid;justify-items:center;gap:4px;padding:6px 0;border-radius:14px;font-size:13px}
+.d b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:14px;font-weight:500;background:radial-gradient(circle,var(--blue) 0 12px,#0000 12.5px),conic-gradient(var(--sun) calc(var(--p)*1%),#ffffff3d 0)}
+.d.full b{background:var(--sun);color:var(--night)}
+.d[aria-pressed=true]{background:#fff;color:var(--night)}
+.d[aria-pressed=true] b{background:radial-gradient(circle,#fff 0 12px,#0000 12.5px),conic-gradient(#2a3de0 calc(var(--p)*1%),#d5d8f5 0)}
+.d[aria-pressed=true].full b{background:var(--sun)}
+button:disabled{opacity:.4;cursor:default}
+</style>
+<header><div class="in">
+<h1 id="title">Today</h1><p id="count">Loading your habits</p>
+<div id="todayHead"><div id="bar"></div><div class="week" id="week"></div></div>
+</div></header>
+<style>
+#note{background:var(--sun);color:var(--night);padding:10px 0}
+main.in{padding-top:16px}
+#list{display:grid;gap:10px}
+.h{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border:2px solid var(--line);border-radius:18px;text-align:start;transition:background .15s,border-color .15s,transform .1s}
+.h:active{transform:scale(.98)}
+.h span{flex:1;font-size:18px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.h small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.h svg{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--soft);padding:5px;fill:none;stroke:#0000;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.h[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--night)}
+.h[aria-pressed=true] small{color:#4a4310}
+.h[aria-pressed=true] svg{background:var(--night);border-color:var(--night);stroke:var(--sun)}
+.empty{padding:28px 0;color:var(--soft)}
+</style>
+<div id="note" role="status" hidden><p class="in"></p></div>
+<main class="in">
+<div id="hint" hidden><strong>Install this first.</strong> In Safari, tap Share, then Add to Home Screen, and open it from there. Ticks you make here will not move to the installed app.</div>
+<section id="today"><div id="list"></div></section>
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 10px;margin:-3px}
+.chips button{flex:none;padding:0 16px;border-radius:22px;border:2px solid var(--line);white-space:nowrap}
+.chips [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.mon{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+#cal small{font-size:13px;color:var(--soft)}
+#cal button{min-width:0;aspect-ratio:1;border-radius:12px;font-weight:500;background:color-mix(in srgb,var(--sun) calc(var(--p)*1%),light-dark(#ececf6,#22265a))}
+#cal .lit{color:var(--night)}#cal .now{box-shadow:inset 0 0 0 3px light-dark(#2a3de0,#8f9bff)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.stats b{display:block;font-size:38px;line-height:1.1}.stats span{font-size:14px;color:var(--soft)}
+#edit{display:grid;gap:10px;margin-bottom:22px}
+.e{display:flex;align-items:center;gap:4px;border:2px solid var(--line);border-radius:18px;padding:6px}
+.e input,#add input{flex:1;width:100%;font-size:16px;height:44px;border:0;background:none;padding:0 10px;border-radius:12px}
+.e p{flex:1;padding-left:10px}.e button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.e .word{padding:0 12px;font-weight:500}
+#add{display:flex;gap:8px}#add input{border:2px solid var(--line)}
+#add button{background:var(--blue);color:#fff;border-radius:12px;padding:0 20px;font-weight:500}
+.back{margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}.back p{color:var(--soft);margin:4px 0 12px}
+.back div{display:flex;flex-wrap:wrap;gap:8px}.back button{border:2px solid var(--line);border-radius:12px;padding:0 16px;font-weight:500}
+#hint{background:light-dark(#e6e8ff,#22265a);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+</style>
+<section id="history" hidden>
+<div class="chips" id="chips"></div>
+<div class="mon"><button class="arrow" id="mPrev" aria-label="Previous month">‹</button><h2 id="mName"></h2><button class="arrow" id="mNext" aria-label="Next month">›</button></div>
+<div id="cal"></div>
+<div class="stats"><div><b id="sNow">0</b><span>day streak now</span></div><div><b id="sBest">0</b><span>best streak</span></div><div><b id="sMon">0</b><span id="sLab">days this month</span></div></div>
+</section>
+<section id="habits" hidden>
+<div id="edit"></div>
+<form id="add"><input id="newHabit" maxlength="60" placeholder="New habit" aria-label="New habit" autocomplete="off" enterkeyhint="done"><button>Add</button></form>
+<div class="back"><h2>Backup</h2><p>Everything is saved only on this phone. Save a backup now and then, in case you delete the app.</p>
+<div><button id="save">Save backup</button><button id="load">Restore backup</button><input type="file" id="file" accept=".json,application/json" hidden aria-label="Backup file"></div>
+<div id="sure" hidden><p style="width:100%;margin-top:14px">Replace everything here with this backup?</p><button id="no">Cancel</button><button id="yes">Replace</button></div></div>
+</section>
+</main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:2;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{padding:8px 0 10px;font-size:14px;color:var(--soft);display:grid;justify-items:center;gap:2px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current=page]{color:light-dark(#2a3de0,#aab3ff);font-weight:700}
+</style>
+<nav aria-label="Sections"><div class="in">
+<button data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Today</button>
+<button data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>History</button>
+<button data-tab="habits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7M18 4v6M15 7h6"/></svg>Habits</button>
+</div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const make=(t,p={},...kids)=>{const e=document.createElement(t);for(const k in p)k.includes('-')?e.setAttribute(k,p[k]):e[k]=p[k];e.append(...kids);return e};
+const icon=d=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',d);s.append(p);return s};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const shift=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const say=(k,o)=>parse(k).toLocaleDateString('en-GB',o);
+const now=()=>key(new Date());
+
+const KEY='habit-tracker-v1',subs=[];
+const seed=()=>{const o={habits:{},days:{}};['No added sugar','Exercise','Sleep on time','Read 20 min','No phone in bed'].forEach((name,i)=>o.habits['h'+(i+1)]={name,order:i+1,since:now()});return o};
+const okData=o=>!!o&&[o.habits,o.days].every(x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.values(x).every(v=>v&&typeof v==='object'));
+let store;
+{let raw=null;try{raw=localStorage.getItem(KEY)}catch{}
+ if(raw)try{const o=JSON.parse(raw);if(okData(o))store=o}catch{}
+ if(raw&&!store)try{localStorage.setItem(KEY+'-damaged',raw)}catch{}
+ store=store||seed()}
+const tell=()=>subs.forEach(([c,f])=>f({docs:Object.entries(store[c]).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}}));
+const commit=async f=>{const next=structuredClone(store);f(next);localStorage.setItem(KEY,JSON.stringify(next));store=next;tell()};
+const local={
+  doc(p){const[c,id]=p.split('/');return{set:v=>commit(o=>{o[c][id]=v}),update:v=>commit(o=>{Object.assign(o[c][id],v)}),delete:()=>commit(o=>{delete o[c][id]})}},
+  collection:c=>({onSnapshot(f){subs.push([c,f]);tell()},add:v=>commit(o=>{o[c]['h'+Date.now()]=v})})};
+
+let db=null,habits=[],days={},want={},busy={},liveH=false,liveD=false,seenH=false,failed='';
+let today=now(),sel=today,tab='today',month=today.slice(0,7),pick='all',asking='';
+const ready=()=>liveH&&liveD;
+const marks=k=>want[k]||days[k]||{};
+const active=k=>habits.filter(h=>k>=h.since||marks(k)[h.id]);
+const done=(k,id)=>id==='all'?(a=>a.length>0&&a.every(h=>marks(k)[h.id]))(active(k)):!!marks(k)[id];
+const pct=(k,id)=>{if(id!=='all')return done(k,id)?100:0;const a=active(k);return a.length?Math.round(a.filter(h=>marks(k)[h.id]).length/a.length*100):0};
+const first=()=>[...Object.keys(days),...Object.keys(want),today].sort()[0];
+const streak=id=>{let k=done(today,id)?today:shift(today,-1),n=0;while(done(k,id)){n++;k=shift(k,-1)}return n};
+const best=id=>{let m=0,n=0;for(let k=first();k<=today;k=shift(k,1)){n=done(k,id)?n+1:0;m=Math.max(m,n)}return m};
+const note=t=>{failed=t;$('note').hidden=!t;$('note').firstChild.textContent=t};
+const bad=e=>note(e&&e.name==='QuotaExceededError'?'Storage is full, so that was not saved.':'That did not save. Your phone may be out of storage, or Private Browsing may be on.');
+
+async function push(k){
+  if(busy[k])return;busy[k]=true;
+  try{let sent;do{sent=want[k];await db.doc('days/'+k).set({...sent})}while(want[k]!==sent);days[k]=sent;delete want[k];if(failed)note('')}
+  catch(e){delete want[k];bad(e)}
+  busy[k]=false;draw();
+}
+function toggle(id){
+  if(!ready())return note('Still loading your saved days. Try again in a moment.');
+  const m={...marks(sel)};if(m[id])delete m[id];else m[id]=true;
+  want[sel]=m;draw();push(sel);
+}
+const saveHabit=(h,p)=>db.doc('habits/'+h.id).update(p).catch(bad);
+
+function drawToday(){
+  const a=active(sel),n=a.filter(h=>marks(sel)[h.id]).length;
+  $('title').textContent=sel===today?'Today':sel===shift(today,-1)?'Yesterday':say(sel,{weekday:'long'});
+  $('count').textContent=say(sel,{day:'numeric',month:'long'})+(a.length?` · ${n===a.length?'all '+n:n+' of '+a.length} done`:'');
+  $('bar').replaceChildren(...a.map((h,i)=>make('i',{className:i<n?'on':''})));
+  const mon=shift(sel,-((parse(sel).getDay()+6)%7)),w=$('week'),had=w.contains(document.activeElement)&&document.activeElement.id;
+  const go=n=>()=>{const k=shift(sel,n);sel=k>today?today:k;draw()};
+  w.replaceChildren(make('button',{id:'wPrev',className:'arrow',textContent:'‹','aria-label':'Previous week',onclick:go(-7)}),
+    ...Array.from({length:7},(_,i)=>{const k=shift(mon,i),p=pct(k,'all'),b=make('button',{id:'w'+i,className:'d'+(p===100?' full':''),disabled:k>today,'aria-pressed':String(k===sel),'aria-label':say(k,{weekday:'long',day:'numeric',month:'long'})+', '+p+'% done',onclick(){sel=k;draw()}},say(k,{weekday:'short'}).slice(0,3),make('b',{textContent:+k.slice(8)}));b.style.setProperty('--p',p);return b}),
+    make('button',{id:'wNext',className:'arrow',textContent:'›','aria-label':'Next week',disabled:shift(mon,7)>today,onclick:go(7)}));
+  if(had&&$(had))$(had).focus();
+  const L=$('list'),sig=JSON.stringify(a.map(h=>[h.id,h.name]));
+  if(L.dataset.sig!==sig||!a.length){
+    L.dataset.sig=sig;
+    L.replaceChildren(...(a.length?a.map(h=>{const b=make('button',{className:'h',onclick:()=>toggle(h.id)},make('span',{},h.name,make('small')),icon('M5 13l4.5 4.5L19 7'));b.dataset.id=h.id;return b})
+      :[make('p',{className:'empty',textContent:!seenH?'Loading…':habits.length?'You were not tracking any habits on this day.':'No habits yet. Add your first one in the Habits tab.'})]));
+  }
+  for(const b of L.querySelectorAll('.h')){const id=b.dataset.id,s=streak(id);b.setAttribute('aria-pressed',String(done(sel,id)));b.querySelector('small').textContent=s?s+' day streak':'No streak yet'}
+}
+function drawHistory(){
+  if(pick!=='all'&&!habits.some(h=>h.id===pick))pick='all';
+  const had=document.activeElement&&document.activeElement.id;
+  const x=$('chips').scrollLeft;
+  $('chips').replaceChildren(...[{id:'all',name:'All habits'},...habits].map(h=>make('button',{id:'c-'+h.id,textContent:h.name,'aria-pressed':String(h.id===pick),onclick(){pick=h.id;draw()}})));
+  $('chips').scrollLeft=x;
+  const f=parse(month+'-01'),len=new Date(f.getFullYear(),f.getMonth()+1,0).getDate(),ks=Array.from({length:len},(_,i)=>month+'-'+String(i+1).padStart(2,'0'));
+  $('title').textContent='History';$('count').textContent=pick==='all'?'Full yellow means every habit done':'Yellow days are the ones you did it';
+  $('mName').textContent=f.toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('mNext').disabled=month>=today.slice(0,7);
+  $('cal').replaceChildren(...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(t=>make('small',{textContent:t})),
+    ...Array.from({length:(f.getDay()+6)%7},()=>make('span')),
+    ...ks.map((k,i)=>{const p=pct(k,pick),b=make('button',{id:'k'+i,textContent:i+1,className:(p>=60?'lit':'')+(k===today?' now':''),disabled:k>today,'aria-label':say(k,{day:'numeric',month:'long'})+', '+p+'% done',onclick(){sel=k;show('today')}});b.style.setProperty('--p',p);return b}));
+  $('sNow').textContent=streak(pick);$('sBest').textContent=best(pick);$('sMon').textContent=ks.filter(k=>done(k,pick)).length;$('sLab').textContent=pick==='all'?'perfect days this month':'days this month';
+  if(had&&/^(c-|k)/.test(had)&&$(had))$(had).focus({preventScroll:true});
+}
+function drawHabits(){
+  $('title').textContent='Habits';$('count').textContent='Tap a name to change it';
+  if($('edit').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  $('edit').replaceChildren(...habits.map((h,i)=>{
+    if(asking===h.id)return make('div',{className:'e'},make('p',{textContent:`Remove "${h.name}"?`}),
+      make('button',{className:'word',textContent:'Keep',onclick(){asking='';draw()}}),
+      make('button',{className:'word',textContent:'Remove',onclick(){asking='';db.doc('habits/'+h.id).delete().catch(bad);draw()}}));
+    const up=make('button',{'aria-label':'Move '+h.name+' up',disabled:!i,onclick(){const o=habits[i-1];if(ready()){saveHabit(h,{order:o.order});saveHabit(o,{order:h.order})}}},icon('M12 19V5M6 11l6-6 6 6'));
+    const inp=make('input',{id:'n-'+h.id,value:h.name,maxLength:60,autocomplete:'off','aria-label':'Habit name','enterkeyhint':'done',
+      onkeydown(e){if(e.key==='Enter')inp.blur()},onblur(){const v=inp.value.trim();if(v&&v!==h.name&&db)saveHabit(h,{name:v});else inp.value=h.name;setTimeout(draw)}});
+    return make('div',{className:'e'},inp,up,make('button',{'aria-label':'Remove '+h.name,onclick(){asking=h.id;draw()}},icon('M6 6l12 12M18 6L6 18')));
+  }));
+}
+function draw(){
+  for(const t of['today','history','habits'])$(t).hidden=t!==tab;
+  $('todayHead').hidden=tab!=='today';
+  for(const b of document.querySelectorAll('nav button'))b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  ({today:drawToday,history:drawHistory,habits:drawHabits})[tab]();
+}
+function show(t){tab=t;asking='';if(t==='history')month=sel.slice(0,7);draw();scrollTo(0,0)}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{if(b.dataset.tab==='today'&&tab==='today')sel=today;show(b.dataset.tab)};
+const mv=n=>()=>{const d=parse(month+'-01');d.setMonth(d.getMonth()+n);month=key(d).slice(0,7);draw()};
+$('mPrev').onclick=mv(-1);$('mNext').onclick=mv(1);
+$('add').onsubmit=async e=>{e.preventDefault();const i=$('newHabit'),v=i.value.trim();if(!v)return;
+  if(!ready())return note('Still loading. Try again in a moment.');
+  i.value='';try{await db.collection('habits').add({name:v,order:Math.max(0,...habits.map(h=>h.order))+1,since:today})}catch(x){if(!i.value)i.value=v;bad(x)}};
+const roll=()=>{const t=now();if(t!==today){if(sel===today)sel=t;today=t;draw()}};
+document.addEventListener('visibilitychange',roll);setInterval(roll,60000);
+
+$('save').onclick=async()=>{
+  const name='habit-backup-'+now()+'.json',f=new File([JSON.stringify(store)],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')note('The backup could not be saved. Try again.')}return}
+  const a=make('a',{href:URL.createObjectURL(f),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+let incoming=null;
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!okData(o))throw 0;incoming={habits:o.habits,days:o.days};note('');$('sure').hidden=false}catch{note('That file is not a Habit Tracker backup.')}};
+$('no').onclick=()=>{incoming=null;$('sure').hidden=true};
+$('yes').onclick=()=>{const o=incoming;$('no').onclick();if(o)commit(n=>{n.habits=o.habits;n.days=o.days}).catch(bad)};
+$('hint').hidden=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+db=local;
+db.collection('habits').onSnapshot(s=>{habits=s.docs.map(d=>{const v=d.data();return{id:d.id,name:String(v.name||'Habit'),order:+v.order||0,since:String(v.since||today)}}).sort((a,b)=>a.order-b.order||(a.id<b.id?-1:1));liveH=seenH=true;draw()});
+db.collection('days').onSnapshot(s=>{days={};for(const d of s.docs)if(/^\d{4}-\d\d-\d\d$/.test(d.id))days[d.id]=d.data();liveD=true;draw()});
+commit(()=>{}).catch(bad);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
